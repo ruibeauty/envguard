@@ -1,12 +1,13 @@
 # envguard
 
 [![CI](https://github.com/ruibeauty/envguard/actions/workflows/ci.yml/badge.svg)](https://github.com/ruibeauty/envguard/actions/workflows/ci.yml)
+[![PyPI version](https://img.shields.io/pypi/v/ruibeauty-envguard.svg)](https://pypi.org/project/ruibeauty-envguard/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 
 **Zero-dependency Python CLI** for `.env` syntax linting, secret leak detection, `.env.example` synchronization & diffing, and JSON Schema validation.
 
-`envguard` uses only the Python standard library (`dependencies = []`), starts up instantly, and integrates cleanly with local pre-commit workflows and CI/CD pipelines (including native GitHub Actions annotations and JSON output).
+`envguard` uses only the Python standard library (`dependencies = []`), starts up instantly, and integrates cleanly with local pre-commit workflows and CI/CD pipelines (including native GitHub Actions annotations, SARIF 2.1.0, and JSON output).
 
 ## Features
 
@@ -15,14 +16,25 @@
 - **`.env.example` Diff & Sync (`envguard diff`, `envguard sync`)** — Compares `.env` against `.env.example` to find missing/extra keys or unchanged placeholders, and automatically generates or updates `.env.example` while redacting secrets and preserving comments/safe defaults. Includes `--check` mode for CI.
 - **JSON Schema Validation (`envguard validate`, `envguard init-schema`)** — Zero-dependency JSON Schema validator with `.env`-aware type coercion (`string`, `integer`, `number`, `boolean`, `array`, `object`, `null`), `required`, `dependentRequired`, `additionalProperties`, `enum`, `const`, `pattern`, numeric/length/array bounds, `allOf`/`anyOf`/`oneOf`/`not`, and `format` checks (`uri`, `email`, `ipv4`, `ipv6`, `uuid`, `hostname`, `date`, `date-time`, `port`).
 - **All-in-One Check (`envguard check`)** — Runs lint, secret scan, and auto-detected `.env.example` diff & `env.schema.json` validation in one command.
-- **CI-Ready Output** — Supports `--format text`, `--format json`, and `--format github` (`::error` / `::warning` annotations).
+- **CI-Ready Output** — Supports `--format text`, `--format json`, `--format github` (`::error` / `::warning` annotations), and `--format sarif` (SARIF 2.1.0 for GitHub Code Scanning).
 
 ## Installation
 
-Requires Python 3.9+ with **no third-party dependencies**.
+Requires Python 3.10+ with **no third-party dependencies**.
 
 ```bash
-# Install from source
+pip install ruibeauty-envguard
+```
+
+Once installed, invoke the CLI directly via `envguard`:
+
+```bash
+envguard --version
+```
+
+Or install from source:
+
+```bash
 git clone https://github.com/ruibeauty/envguard.git
 cd envguard
 pip install .
