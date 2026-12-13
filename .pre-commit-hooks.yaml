@@ -1,0 +1,27 @@
+- id: envguard-lint
+  name: envguard lint (.env syntax & style)
+  description: Lint .env and .env.example files for syntax and best-practice issues.
+  entry: envguard lint
+  language: python
+  files: (^|/)(\.env(\..+)?|.+\.env)$
+
+- id: envguard-scan
+  name: envguard scan (secret leak detection)
+  description: Scan staged files for leaked API keys, tokens, private keys, and DB credentials.
+  entry: envguard scan
+  language: python
+  types: [text]
+
+- id: envguard-diff
+  name: envguard diff (.env vs .env.example)
+  description: Ensure .env and .env.example keys stay in sync.
+  entry: envguard diff
+  language: python
+  pass_filenames: false
+
+- id: envguard-sync-check
+  name: envguard sync --check
+  description: Verify that .env.example is up to date with .env.
+  entry: envguard sync --check
+  language: python
+  pass_filenames: false

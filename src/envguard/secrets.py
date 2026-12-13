@@ -79,6 +79,30 @@ SECRET_PATTERNS: Tuple[SecretPattern, ...] = (
         description="JSON Web Token (JWT) detected",
         regex=re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"),
     ),
+    SecretPattern(
+        code="EG112",
+        rule="gitlab-token",
+        description="GitLab Personal Access Token detected",
+        regex=re.compile(r"\bglpat-[A-Za-z0-9_-]{20,}\b"),
+    ),
+    SecretPattern(
+        code="EG113",
+        rule="pypi-token",
+        description="PyPI API token detected",
+        regex=re.compile(r"\bpypi-AgEIcHlwaS5vcmc[A-Za-z0-9_-]{50,}\b"),
+    ),
+    SecretPattern(
+        code="EG114",
+        rule="npm-token",
+        description="npm access token detected",
+        regex=re.compile(r"\bnpm_[A-Za-z0-9]{36}\b"),
+    ),
+    SecretPattern(
+        code="EG115",
+        rule="sendgrid-api-key",
+        description="SendGrid API key detected",
+        regex=re.compile(r"\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}\b"),
+    ),
 )
 
 SENSITIVE_KEY_RE = re.compile(
