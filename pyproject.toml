@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "envguard"
-version = "0.2.0"
+version = "0.3.0"
 description = "Zero-dependency Python CLI for .env linting, secret leak detection, .env.example syncing, and JSON Schema validation."
 readme = "README.md"
 license = {text = "MIT"}

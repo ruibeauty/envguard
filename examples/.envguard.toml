@@ -1,0 +1,10 @@
+# Recommended project-level envguard configuration
+strict = true
+check_order = false
+format = "text"
+ignore = []
+exclude = ["fixtures", "vendor"]
+entropy_threshold = 3.5
+min_length = 16
+example = ".env.example"
+schema = "env.schema.json"

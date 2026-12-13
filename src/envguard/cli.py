@@ -16,6 +16,7 @@ from envguard.formatter import (
     count_severities,
     format_issues_github,
     format_issues_json,
+    format_issues_sarif,
     format_issues_text,
     should_use_color,
 )
@@ -82,6 +83,8 @@ def _emit_issues(
         output = format_issues_github(issues)
         if output:
             print(output)
+    elif fmt == "sarif":
+        print(format_issues_sarif(issues, tool_version=__version__))
     else:
         print(
             format_issues_text(
@@ -201,6 +204,8 @@ def _cmd_sync(args: argparse.Namespace, cfg: EnvGuardConfig) -> int:
         if current_text == synced_text:
             if fmt == "json":
                 print(json.dumps({"command": "sync", "ok": True, "in_sync": True}, indent=2))
+            elif fmt == "sarif":
+                print(format_issues_sarif([], tool_version=__version__))
             elif fmt != "github":
                 print(f"OK: {example_path} is up to date.")
             return 0
@@ -321,7 +326,7 @@ def _cmd_check(args: argparse.Namespace, cfg: EnvGuardConfig) -> int:
 def _add_common_output_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--format",
-        choices=("text", "json", "github"),
+        choices=("text", "json", "github", "sarif"),
         default=None,
         help="Output format (default: text, or configured via .envguard.toml)",
     )

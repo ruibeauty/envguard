@@ -1,0 +1,61 @@
+name: "envguard"
+description: "Zero-dependency .env linting, secret leak scanning, .env.example sync checks, and JSON Schema validation."
+author: "Rui Yang"
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  command:
+    description: "envguard subcommand to run (scan, lint, diff, sync, validate, check)"
+    required: false
+    default: "scan"
+  args:
+    description: "Arguments passed to the envguard subcommand (e.g. '. --strict')"
+    required: false
+    default: "."
+  format:
+    description: "Output format (github, text, json, sarif)"
+    required: false
+    default: "github"
+  sarif-file:
+    description: "Optional file path to write SARIF output (forces --format sarif)"
+    required: false
+    default: ""
+  python-version:
+    description: "Python version to use"
+    required: false
+    default: "3.12"
+  working-directory:
+    description: "Working directory to execute envguard in"
+    required: false
+    default: "."
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Run envguard
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        ENVGUARD_ACTION_PATH: ${{ github.action_path }}
+        ENVGUARD_CMD: ${{ inputs.command }}
+        ENVGUARD_ARGS: ${{ inputs.args }}
+        ENVGUARD_FORMAT: ${{ inputs.format }}
+        ENVGUARD_SARIF_FILE: ${{ inputs.sarif-file }}
+      run: |
+        set -euo pipefail
+        export PYTHONPATH="${ENVGUARD_ACTION_PATH}/src${PYTHONPATH:+:${PYTHONPATH}}"
+        # Split ENVGUARD_ARGS into positional arguments safely
+        read -r -a EXTRA_ARGS <<< "${ENVGUARD_ARGS}"
+        if [ -n "${ENVGUARD_SARIF_FILE}" ]; then
+          mkdir -p "$(dirname "${ENVGUARD_SARIF_FILE}")"
+          python -m envguard "${ENVGUARD_CMD}" "${EXTRA_ARGS[@]}" --format sarif > "${ENVGUARD_SARIF_FILE}"
+        else
+          python -m envguard "${ENVGUARD_CMD}" "${EXTRA_ARGS[@]}" --format "${ENVGUARD_FORMAT}"
+        fi

@@ -151,12 +151,33 @@ Add `envguard` to your `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/ruibeauty/envguard
-    rev: v0.2.0
+    rev: v0.3.0
     hooks:
       - id: envguard-lint
       - id: envguard-scan
       - id: envguard-sync-check
 ```
+
+## Using as a GitHub Action (with SARIF Code Scanning)
+
+Run `envguard` directly in any GitHub Actions workflow — no installation step required:
+
+```yaml
+- name: Scan repository for leaked secrets (SARIF)
+  uses: ruibeauty/envguard@v0.3.0
+  with:
+    command: scan
+    args: ". --strict"
+    sarif-file: results/envguard.sarif
+
+- name: Upload SARIF to GitHub Code Scanning
+  if: always()
+  uses: github/codeql-action/upload-sarif@v3
+  with:
+    sarif_file: results/envguard.sarif
+```
+
+See the [`examples/`](examples/) directory for complete starter templates (`.env.example`, `env.schema.json`, `.envguard.toml`, and a full Code Scanning workflow).
 
 ## Rule Codes
 

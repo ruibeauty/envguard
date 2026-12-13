@@ -5,6 +5,14 @@ All notable changes to **envguard** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-13
+
+### Added
+- **SARIF 2.1.0 output format** (`--format sarif` and `format = "sarif"` in `.envguard.toml`), enabling native upload to GitHub Code Scanning / Security tab.
+- **Reusable Composite GitHub Action** (`action.yml`) supporting `uses: ruibeauty/envguard@v0.3.0` with `command`, `args`, `format`, `sarif-file`, `python-version`, and `working-directory` inputs.
+- **Ready-to-use `examples/` directory** featuring `.env.example`, `env.schema.json`, `.envguard.toml`, and a GitHub Code Scanning workflow template.
+- **CI action smoke-test job** verifying `action.yml`, SARIF output generation, and `examples/` validation on every PR.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

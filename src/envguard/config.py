@@ -177,13 +177,16 @@ def _build_config(section: Mapping[str, Any], source: str) -> EnvGuardConfig:
         cfg.min_length = int(section["min_length"])
     if "format" in section:
         fmt = str(section["format"]).strip().lower()
-        if fmt not in ("text", "json", "github"):
-            raise ValueError(f"Invalid config format {fmt!r}; expected text, json, or github")
+        if fmt not in ("text", "json", "github", "sarif"):
+            raise ValueError(f"Invalid config format {fmt!r}; expected text, json, github, or sarif")
         cfg.format = fmt
+    base_dir = Path(source).parent
     if "example" in section and section["example"] is not None:
-        cfg.example = str(section["example"])
+        raw_example = Path(str(section["example"]))
+        cfg.example = str(raw_example if raw_example.is_absolute() else (base_dir / raw_example))
     if "schema" in section and section["schema"] is not None:
-        cfg.schema = str(section["schema"])
+        raw_schema = Path(str(section["schema"]))
+        cfg.schema = str(raw_schema if raw_schema.is_absolute() else (base_dir / raw_schema))
     return cfg
 
 
