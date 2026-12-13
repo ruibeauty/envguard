@@ -82,6 +82,47 @@ class TestCLI(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("Error:", err)
 
+    def test_sarif_output_format(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env_file = Path(tmp) / ".env"
+            env_file.write_text("APP_PORT=8080\nAPP_PORT=9090\n", encoding="utf-8")
+
+            code, out, _ = _run_cli(["lint", str(env_file), "--format", "sarif"])
+            self.assertEqual(code, 1)
+            sarif = json.loads(out)
+            self.assertEqual(sarif["version"], "2.1.0")
+            self.assertEqual(sarif["runs"][0]["tool"]["driver"]["name"], "envguard")
+            rules = sarif["runs"][0]["tool"]["driver"]["rules"]
+            results = sarif["runs"][0]["results"]
+            self.assertEqual(len(rules), 1)
+            self.assertEqual(rules[0]["id"], "EG005")
+            self.assertEqual(len(results), 1)
+            self.assertEqual(results[0]["ruleId"], "EG005")
+            self.assertEqual(results[0]["level"], "error")
+            self.assertEqual(
+                results[0]["locations"][0]["physicalLocation"]["region"]["startLine"], 2
+            )
+
+    def test_examples_directory_passes_check(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        example_env = repo_root / "examples" / ".env.example"
+        example_schema = repo_root / "examples" / "env.schema.json"
+        example_cfg = repo_root / "examples" / ".envguard.toml"
+        code, out, _ = _run_cli(
+            [
+                "check",
+                str(example_env),
+                "--schema",
+                str(example_schema),
+                "--config",
+                str(example_cfg),
+                "--format",
+                "json",
+            ]
+        )
+        self.assertEqual(code, 0, msg=out)
+        self.assertTrue(json.loads(out)["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()

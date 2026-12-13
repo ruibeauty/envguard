@@ -1,0 +1,37 @@
+name: envguard Security & Config Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  envguard:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Lint .env.example and validate against JSON Schema
+        uses: ruibeauty/envguard@v0.3.0
+        with:
+          command: check
+          args: ".env.example --schema env.schema.json --strict"
+          format: github
+
+      - name: Scan repository for leaked secrets (SARIF)
+        uses: ruibeauty/envguard@v0.3.0
+        with:
+          command: scan
+          args: ". --strict"
+          sarif-file: results/envguard.sarif
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: results/envguard.sarif

@@ -249,6 +249,13 @@ def scan_env(
             )
 
         if not matched_specific and is_sensitive_key(entry.key):
+            if "://" in val:
+                try:
+                    url_parts = urlsplit(val)
+                    if url_parts.scheme and url_parts.netloc and not url_parts.password:
+                        continue
+                except ValueError:
+                    pass
             entropy = shannon_entropy(val)
             if len(val) >= min_entropy_length and entropy >= entropy_threshold:
                 issues.append(

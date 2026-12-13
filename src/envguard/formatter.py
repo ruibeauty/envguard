@@ -110,6 +110,69 @@ def format_issues_json(
     return json.dumps(payload, indent=2, ensure_ascii=False)
 
 
+def format_issues_sarif(
+    issues: Sequence[Issue],
+    *,
+    tool_version: str = "0.3.0",
+) -> str:
+    """Format diagnostic issues as SARIF 2.1.0 JSON for GitHub Code Scanning."""
+    rules_by_id: Dict[str, Dict[str, Any]] = {}
+    results: List[Dict[str, Any]] = []
+
+    for issue in issues:
+        level = "error" if issue.severity == "error" else ("warning" if issue.severity == "warning" else "note")
+        rule_name = issue.rule or issue.code
+        if issue.code not in rules_by_id:
+            rules_by_id[issue.code] = {
+                "id": issue.code,
+                "name": rule_name,
+                "shortDescription": {"text": f"envguard rule {issue.code} ({rule_name})"},
+                "defaultConfiguration": {"level": level},
+            }
+
+        uri = issue.file.replace("\\", "/")
+        if uri.startswith("./"):
+            uri = uri[2:]
+        region: Dict[str, int] = {
+            "startLine": issue.line if issue.line > 0 else 1,
+            "startColumn": issue.column if issue.column > 0 else 1,
+        }
+        results.append(
+            {
+                "ruleId": issue.code,
+                "level": level,
+                "message": {"text": issue.message},
+                "locations": [
+                    {
+                        "physicalLocation": {
+                            "artifactLocation": {"uri": uri},
+                            "region": region,
+                        }
+                    }
+                ],
+            }
+        )
+
+    sarif_doc: Dict[str, Any] = {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "envguard",
+                        "version": tool_version,
+                        "informationUri": "https://github.com/ruibeauty/envguard",
+                        "rules": list(rules_by_id.values()),
+                    }
+                },
+                "results": results,
+            }
+        ],
+    }
+    return json.dumps(sarif_doc, indent=2, ensure_ascii=False)
+
+
 def count_severities(issues: Iterable[Issue]) -> tuple[int, int]:
     errors = 0
     warnings = 0

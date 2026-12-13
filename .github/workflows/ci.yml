@@ -35,3 +35,26 @@ jobs:
           envguard --help
           python -m envguard --version
           envguard scan . --strict --format github
+
+  action-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Test composite action (scan with SARIF output)
+        uses: ./
+        with:
+          command: scan
+          args: ". --strict"
+          sarif-file: results/envguard.sarif
+
+      - name: Verify generated SARIF file
+        run: python3 -c "import json; d = json.load(open('results/envguard.sarif')); assert d['version'] == '2.1.0'; assert d['runs'][0]['results'] == []; print('SARIF verified OK')"
+
+      - name: Test composite action on examples/
+        uses: ./
+        with:
+          command: check
+          args: "examples/.env.example --schema examples/env.schema.json --strict"
+          format: github
