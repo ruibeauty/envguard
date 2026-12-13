@@ -83,6 +83,24 @@ class TestSecrets(unittest.TestCase):
         self.assertEqual(mask_secret("abcdefghijkl"), "abcd****ijkl")
         self.assertEqual(mask_secret("short"), "*****")
 
+    def test_detects_gitlab_pypi_npm_and_sendgrid_tokens(self) -> None:
+        fake_gitlab = "glpat-" + "a1B2c3D4e5F6g7H8i9J0"
+        fake_pypi = "pypi-" + "AgEIcHlwaS5vcmc" + "A" * 52
+        fake_npm = "npm_" + "a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"
+        fake_sendgrid = "SG." + "A" * 22 + "." + "B" * 43
+
+        env_text = "\n".join(
+            [
+                f"GITLAB_TOKEN={fake_gitlab}",
+                f"PYPI_TOKEN={fake_pypi}",
+                f"NPM_TOKEN={fake_npm}",
+                f"SENDGRID_API_KEY={fake_sendgrid}",
+            ]
+        )
+        issues = scan_env(parse_env_text(env_text, source=".env"))
+        codes = {issue.code for issue in issues}
+        self.assertEqual(codes, {"EG112", "EG113", "EG114", "EG115"})
+
 
 if __name__ == "__main__":
     unittest.main()

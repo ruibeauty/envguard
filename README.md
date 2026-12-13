@@ -127,12 +127,43 @@ envguard check .env
 envguard check .env --example .env.example --schema env.schema.json --strict
 ```
 
+## Configuration (`.envguard.toml` or `pyproject.toml`)
+
+`envguard` automatically discovers `.envguard.toml` or `[tool.envguard]` in `pyproject.toml` by walking upward from the current directory (override with `--config <path>` or disable with `--no-config`):
+
+```toml
+# .envguard.toml
+strict = true
+check_order = false
+format = "text"
+ignore = ["EG009", "EG010"]
+exclude = ["fixtures", "vendor"]
+entropy_threshold = 3.5
+min_length = 16
+example = ".env.example"
+schema = "env.schema.json"
+```
+
+## Using with `pre-commit`
+
+Add `envguard` to your `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/ruibeauty/envguard
+    rev: v0.2.0
+    hooks:
+      - id: envguard-lint
+      - id: envguard-scan
+      - id: envguard-sync-check
+```
+
 ## Rule Codes
 
 | Range | Category | Examples |
 | :--- | :--- | :--- |
 | `EG001`–`EG012` | Syntax & Linting | Missing `=`, invalid key, unclosed quote, duplicate key, spaces around `=`, casing, unquoted special chars, unresolved `${VAR}`, ordering |
-| `EG101`–`EG111` | Secret Detection | AWS, GitHub, OpenAI, Anthropic, Stripe, Slack, Google, PEM private keys, JWT, embedded DB URL passwords, high-entropy sensitive keys |
+| `EG101`–`EG115` | Secret Detection | AWS, GitHub, GitLab, OpenAI, Anthropic, Stripe, Slack, Google, PyPI, npm, SendGrid, PEM private keys, JWT, embedded DB URL passwords, high-entropy sensitive keys |
 | `EG201`–`EG204` | Diff & Sync | Missing key in `.env`, extra key in `.env`, unchanged template placeholder, `.env.example` out of date |
 | `EG301`–`EG312` | JSON Schema | Missing required key, type mismatch, `const`/`enum`, length/pattern/range/array constraints, `format`, `dependentRequired`, `additionalProperties` |
 
@@ -140,13 +171,16 @@ envguard check .env --example .env.example --schema env.schema.json --strict
 
 - `0` — All checks passed
 - `1` — Validation, lint, diff, or secret findings detected
-- `2` — Usage, file-not-found, or invalid schema error
+- `2` — Usage, file-not-found, or invalid schema/config error
 
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+PYTHONPATH=src python3 -m envguard scan . --strict
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) for guidelines.
 
 ## License
 
